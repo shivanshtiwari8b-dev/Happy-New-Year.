@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#28122f">
+  <title>Happy New Year 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Parisienne&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; --gold: #edbd5d; --cream: #fff2cf; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; min-height: 100%; }
+    body {
+      min-height: 100svh; overflow: hidden; color: var(--cream); background: var(--navy);
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+    .scene {
+      position: relative; isolation: isolate; display: grid; place-items: center; min-height: 100svh;
+      overflow: hidden; padding: 34px 22px;
+      background: radial-gradient(ellipse at 50% 66%, #4a1a3b 0%, #28122f 45%, #120d26 100%);
+    }
+    .scene::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .3; pointer-events: none; background-image: radial-gradient(circle,#fff 1px,transparent 1.5px),radial-gradient(circle,#f4ca73 1px,transparent 1.5px); background-size:93px 111px,137px 149px; background-position:13px 18px,60px 47px; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #sky { z-index: -1; } #confetti { z-index: 2; }
+    .horizon { display:none; }
+    .content { position: relative; z-index: 1; width: min(980px, 100%); text-align: center; padding: 28px 0 46px; animation: arrive 1.2s cubic-bezier(.2,.75,.2,1) both; }
+    .eyebrow { display: none; }
+    .eyebrow::before, .eyebrow::after { content: ""; width: 28px; height: 1px; background: linear-gradient(90deg, transparent, #b99a59); }
+    .eyebrow::after { transform: scaleX(-1); }
+    .message { display: grid; place-items: center; min-height: clamp(210px, 35vh, 350px); margin: 0 auto; max-width: 920px; color: var(--gold); font-family: "Parisienne", cursive; font-size: clamp(42px, 8vw, 72px); font-weight: 500; line-height: 1.12; letter-spacing: 0; text-shadow: 0 2px 12px #10091dcc; text-wrap: balance; opacity: 1; transform: translateY(0); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
+    .message.long { max-width: 850px; font-size: clamp(32px, 5vw, 54px); line-height: 1.24; }
+    .message.small { font-size: clamp(40px, 7.5vw, 64px); }
+    .message.final { display: flex; flex-direction: column; gap: .12em; font-size: clamp(35px, 5.8vw, 58px); }
+    .message.final strong { display: block; color: var(--cream); font-size: 1.3em; font-weight: 500; line-height: 1.08; }
+    .message.out { opacity: 0; transform: translateY(14px); }
+    .rule { display: none; }
+    .rule::before, .rule::after { content: ""; width: 54px; height: 1px; background: linear-gradient(90deg, transparent, rgba(224,190,120,.7)); }
+    .rule::after { transform: scaleX(-1); }
+    .rule i { width: 5px; height: 5px; background: currentColor; transform: rotate(45deg); }
+    .wish { display: none; }
+    .footer { position: absolute; z-index: 3; bottom: calc(76px + 5%); left: 0; right: 0; text-align: center; color: #fff3f8; font-size: 11px; letter-spacing: .04em; opacity: .78; }
+    .music-ribbon { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto minmax(125px,.85fr) minmax(170px,1.4fr) minmax(120px,.7fr) auto; align-items: center; gap: 15px; min-height: 78px; padding: 11px clamp(13px,3vw,32px); color: #fff; background: linear-gradient(105deg,#101d4f,#152b68 58%,#0e1942); box-shadow: 0 -8px 30px #17163b55; transform: translateY(110%); opacity: 0; transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .4s ease; }
+    .music-ribbon.visible { transform: translateY(0); opacity: 1; }
+    .music-mark { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #ffffff33; border-radius: 12px; background: #ffffff12; color: #f5d477; font-size: 21px; }
+    .music-meta { min-width: 0; }
+    .music-title { overflow: hidden; color: #fff; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .music-artist { margin-top: 3px; color: #c4cbe0; font-size: 12px; }
+    .music-track { display: grid; grid-template-columns: auto minmax(50px,1fr) auto; align-items: center; gap: 9px; color: #dce2f3; font-variant-numeric: tabular-nums; font-size: 11px; }
+    .music-seek, .music-volume { width: 100%; height: 4px; accent-color: #f2c85b; cursor: pointer; }
+    .music-volume-control { display: grid; grid-template-columns: auto minmax(48px,1fr); align-items: center; gap: 8px; color: #dce2f3; }
+    .music-controls { display: flex; gap: 8px; }
+    .music-control { min-width: 40px; height: 40px; border: 1px solid #ffffff30; border-radius: 50%; background: #ffffff0c; color: #fff; font-size: 17px; }
+    .music-control:hover { background: #ffffff20; }
+    .music-control.stop { font-size: 13px; }
+    .music-control:focus-visible, .music-seek:focus-visible, .music-volume:focus-visible { outline: 2px solid #f5d477; outline-offset: 3px; }
+    .glow { display:none; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(15px) scale(.985); } to { opacity: 1; transform: none; } }
+    @media (max-width: 620px) { .music-ribbon { grid-template-columns: auto minmax(0,1fr) auto; gap: 8px 10px; min-height: 112px; padding: 9px 12px; } .music-mark { width: 38px; height: 38px; } .music-track { grid-column: 1 / 4; grid-row: 2; gap: 8px; } .music-volume-control { grid-column: 1 / 3; grid-row: 3; max-width: 155px; } .music-controls { grid-column: 3; grid-row: 1 / 4; } .music-artist { font-size: 11px; } .footer { bottom: calc(112px + 4%); } }
+    @media (max-width: 520px) { .content { padding-bottom: 30px; } .message { min-height: 42vh; font-size: clamp(39px, 12vw, 58px); } .message.long { font-size: clamp(28px, 8vw, 39px); } .message.small { font-size: clamp(37px, 10vw, 49px); } .message.final { font-size: clamp(32px, 9vw, 43px); } .footer { font-size: 11px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-label="New Year celebration">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="glow"></div><div class="horizon"></div>
+    <section class="content">
+      <div class="eyebrow" id="eyebrow">A little message for you</div>
+      <div class="message" id="message" aria-live="polite">Heyy Yaarr....</div>
+      <div class="rule" aria-hidden="true"><i></i></div>
+      <p class="wish" id="wish">Tap anywhere to continue</p>
+    </section>
+    <div class="footer" id="footer">Tap anywhere to move forward</div>
+  </main>
+  <audio id="newYearAudio" src="good-to-be.mp3" preload="metadata" autoplay></audio>
+  <aside class="music-ribbon" id="musicRibbon" aria-label="Music player">
+    <div class="music-mark" aria-hidden="true">♫</div>
+    <div class="music-meta"><div class="music-title">Good To Be</div><div class="music-artist">Mark Ambor</div></div>
+    <div class="music-track"><span id="musicCurrent">0:00</span><input class="music-seek" id="musicSeek" type="range" min="0" max="1000" value="0" aria-label="Seek song"><span id="musicDuration">0:00</span></div>
+    <label class="music-volume-control"><span aria-hidden="true">Vol</span><input class="music-volume" id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume"></label>
+    <div class="music-controls"><button class="music-control" id="musicToggle" type="button" aria-label="Play song" aria-pressed="false">▶</button><button class="music-control stop" id="musicStop" type="button" aria-label="Stop song">■</button></div>
+  </aside>
+  <script>
+    (() => {
+      const sky = document.querySelector('#sky'), confetti = document.querySelector('#confetti');
+      const sctx = sky.getContext('2d'), cctx = confetti.getContext('2d');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let w, h, dpr, particles = [], pieces = [], bursts = [], lastBurst = 0, frame = 0;
+      const golds = ['#fffbe7','#ffe6a0','#ffd04d','#f5b21d','#fff5ca','#d58b12'];
+      const blues = ['#d9f2ff','#86d1ff','#579bff','#a7c8ff','#70bcff','#e7edff'];
+      const confettiColors = ['#f5a5c1','#fff0f6','#f7cc72','#edbd5d'];
+      function resize() { dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; h = innerHeight; [sky, confetti].forEach(c => { c.width = w*dpr; c.height = h*dpr; c.style.width = w+'px'; c.style.height = h+'px'; }); sctx.setTransform(dpr,0,0,dpr,0,0); cctx.setTransform(dpr,0,0,dpr,0,0); }
+      function launch(x,y,tone) { const count = 70 + Math.random()*40, palette = tone === 'blue' ? blues : golds, hue = palette[(Math.random()*palette.length)|0]; for (let i=0;i<count;i++) { const a = Math.random()*Math.PI*2, speed = 1.2+Math.random()*3.8; particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:60+Math.random()*42,max:102,size:.8+Math.random()*1.9,color:hue,tail:Math.random()*8}); } }
+      function initConfetti() { const n = Math.min(105, Math.round(w/10)); pieces = Array.from({length:n}, () => ({x:Math.random()*w,y:Math.random()*h,v: .7+Math.random()*1.9,drift:(Math.random()-.5)*.85,size:3+Math.random()*5,rot:Math.random()*6.28,spin:(Math.random()-.5)*.08,color:confettiColors[(Math.random()*confettiColors.length)|0],sway:Math.random()*6.28})); }
+      function draw(t) { frame++; sctx.clearRect(0,0,w,h); cctx.clearRect(0,0,w,h);
+        if (!reduced && t-lastBurst>1450) { launch(w*(.12+Math.random()*.28), h*(.12+Math.random()*.29), 'gold'); launch(w*(.60+Math.random()*.28), h*(.10+Math.random()*.31), 'blue'); if(Math.random()>.45) launch(w*(.34+Math.random()*.32), h*(.12+Math.random()*.25), Math.random()>.5?'gold':'blue'); lastBurst=t; }
+        if (reduced && frame===1) { launch(w*.2,h*.25,'gold'); launch(w*.8,h*.28,'blue'); }
+        for(let i=particles.length-1;i>=0;i--) { const p=particles[i]; p.x+=p.vx; p.y+=p.vy; p.vx*=.985; p.vy=p.vy*.985+.018; p.life--; const alpha=Math.max(0,p.life/p.max); sctx.globalAlpha=alpha; sctx.fillStyle=p.color; sctx.beginPath(); sctx.arc(p.x,p.y,p.size*alpha,0,Math.PI*2); sctx.fill(); if(p.life<=0) particles.splice(i,1); }
+        sctx.globalAlpha=1;
+        if (!reduced) pieces.forEach(p=>{ p.y+=p.v; p.x+=p.drift+Math.sin(frame*.025+p.sway)*.45; p.rot+=p.spin; if(p.y>h+12){p.y=-12;p.x=Math.random()*w;} if(p.x < -12) p.x=w+10; if(p.x>w+12)p.x=-10; cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot); cctx.fillStyle=p.color; cctx.globalAlpha=.72; cctx.fillRect(-p.size/2,-p.size/3,p.size,p.size*.62); cctx.restore(); });
+        cctx.globalAlpha=1; if (!reduced) requestAnimationFrame(draw);
+      }
+      const slides = [
+        { text: 'Heyy Yaarr....', time: 3500 },
+        { text: "I don't know what problems, you are facing right now, But I genuinely hope that this New Year brings more peace, happiness and relief for you", time: 12500, cls: 'long' },
+        { text: "May the coming days be kinder to you than the ones you've left behind and I hope this year gives you WAYYY more reasons to smile than reasons to worry.", time: 14000, cls: 'long' },
+        { text: 'Thereby I Wish You a Very...', time: 4000, cls: 'small' },
+        { text: 'Happy New Year Ambalika', time: 4000, cls: 'small' },
+        { text: 'for you have been one of the genuinely wonderful persons I’ve had the pleasure of meeting this year. You were one of the better shining parts of an otherwise terrible 2026 for me, and more importantly a friend I am glad I made.', time: 17000, cls: 'long' },
+        { text: 'As for this Website, at the time of making this , 12 : 30 am, I have an inkling, that you’re still a bit troubled, thereby this is a veeryy little surprise from me exclusively for you, hoping that ....', time: 20000, cls: 'long' },
+        { text: "At the time of reading this if you're still facing your problems, I hope this brings a smile on your face, in a tough time.", time: 12000, cls: 'long' },
+        { text: 'And if you are out of them (Which I hope and Pray So), then I would be happy if it brings a laugh of absolute glee', time: 13500, cls: 'long' },
+        { html: 'Once Again .....<strong>Happy New Year, 2027</strong>', time: 999999, cls: 'final' }
+      ];
+      const message = document.querySelector('#message'), footer = document.querySelector('#footer'), wish = document.querySelector('#wish');
+      let slide = 0, timer;
+      function showSlide(next) {
+        if (next >= slides.length || next < 0 || next === slide) return;
+        slide = next;
+        message.classList.add('out');
+        window.setTimeout(() => {
+          if (slides[slide].html) message.innerHTML = slides[slide].html;
+          else message.textContent = slides[slide].text;
+          message.className = 'message ' + (slides[slide].cls || '');
+          footer.textContent = 'Tap anywhere to move forward';
+          launch(w*.17,h*.27,'gold'); launch(w*.83,h*.25,'blue'); launch(w*(.34+Math.random()*.32),h*.18,Math.random()>.5?'gold':'blue');
+        }, 520);
+        clearTimeout(timer);
+        if (slide < slides.length - 1) timer = setTimeout(() => showSlide(slide + 1), slides[slide].time);
+      }
+      function advance() { showSlide(slide + 1); }
+      document.querySelector('.scene').addEventListener('click', advance);
+      document.addEventListener('keydown', e => { if (e.target.closest('.music-ribbon')) return; if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); startOnGesture(e); advance(); } });
+      const audio = document.querySelector('#newYearAudio'), ribbon = document.querySelector('#musicRibbon');
+      const toggle = document.querySelector('#musicToggle'), stop = document.querySelector('#musicStop');
+      const seek = document.querySelector('#musicSeek'), volume = document.querySelector('#musicVolume');
+      const current = document.querySelector('#musicCurrent'), duration = document.querySelector('#musicDuration');
+      const formatTime = value => { if (!Number.isFinite(value)) return '0:00'; const minutes = Math.floor(value/60), seconds = Math.floor(value%60).toString().padStart(2,'0'); return `${minutes}:${seconds}`; };
+      function syncAudio() { const total = Number.isFinite(audio.duration) ? audio.duration : 0; current.textContent = formatTime(audio.currentTime); duration.textContent = formatTime(total); if (!seek.matches(':active')) seek.value = total ? String(Math.round(audio.currentTime/total*1000)) : '0'; }
+      function syncPlayButton() { const playing = !audio.paused && !audio.ended; toggle.textContent = playing ? 'Ⅱ' : '▶'; toggle.setAttribute('aria-label', playing ? 'Pause song' : 'Play song'); toggle.setAttribute('aria-pressed', String(playing)); }
+      let autoplayPending = false;
+      function startOnGesture(event) { if (!autoplayPending || event.target.closest('.music-ribbon')) return; autoplayPending = false; audio.play().then(syncPlayButton).catch(() => { autoplayPending = true; }); }
+      toggle.addEventListener('click', async () => { if (audio.paused || audio.ended) { if(audio.ended) audio.currentTime = 0; try { await audio.play(); } catch { toggle.setAttribute('aria-label','Play song'); } } else audio.pause(); syncPlayButton(); });
+      stop.addEventListener('click', () => { audio.pause(); audio.currentTime = 0; syncAudio(); syncPlayButton(); });
+      seek.addEventListener('input', () => { if (Number.isFinite(audio.duration)) { audio.currentTime = Number(seek.value)/1000*audio.duration; syncAudio(); } });
+      volume.addEventListener('input', () => { audio.volume = Number(volume.value); audio.muted = audio.volume === 0; });
+      audio.volume = Number(volume.value);
+      audio.addEventListener('loadedmetadata', syncAudio); audio.addEventListener('timeupdate', syncAudio);
+      audio.addEventListener('durationchange', syncAudio); audio.addEventListener('play', syncPlayButton);
+      audio.addEventListener('pause', syncPlayButton); audio.addEventListener('ended', syncPlayButton);
+      ribbon.addEventListener('click', event => event.stopPropagation());
+      document.addEventListener('pointerdown', startOnGesture);
+      audio.play().then(syncPlayButton).catch(() => { autoplayPending = true; syncPlayButton(); });
+      window.setTimeout(() => ribbon.classList.add('visible'), 700);
+      timer = setTimeout(() => showSlide(1), slides[0].time);
+      addEventListener('resize',()=>{resize();initConfetti();}); resize(); initConfetti(); requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>
